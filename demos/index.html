@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demos — conceitos da gravação</title>
+<style>
+  :root { --page:#f9f9f7; --surface:#fcfcfb; --ink:#0b0b0b; --ink2:#52514e; --muted:#898781;
+          --border:rgba(11,11,11,.10); --accent:#2a78d6; }
+  @media (prefers-color-scheme: dark) {
+    :root { --page:#0d0d0d; --surface:#1a1a19; --ink:#fff; --ink2:#c3c2b7;
+            --border:rgba(255,255,255,.10); --accent:#3987e5; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--page); color:var(--ink);
+         font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width:860px; margin:0 auto; padding:36px 20px 64px; }
+  h1 { font-size:28px; margin:0 0 6px; }
+  .sub { color:var(--ink2); margin:0 0 28px; line-height:1.55; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:14px; }
+  a.card { display:block; background:var(--surface); border:1px solid var(--border); border-radius:14px;
+           padding:18px; text-decoration:none; color:var(--ink); transition:border-color .15s; }
+  a.card:hover { border-color:var(--accent); }
+  .emoji { font-size:26px; }
+  a.card b { display:block; margin:8px 0 4px; font-size:16px; }
+  a.card span { font-size:13px; color:var(--ink2); line-height:1.45; display:block; }
+  h2 { font-size:18px; margin:36px 0 8px; }
+  .tl { border-left:2px solid var(--border); margin:14px 0 0 8px; padding-left:0; list-style:none; }
+  .tl li { position:relative; padding:0 0 18px 22px; font-size:14px; color:var(--ink2); line-height:1.5; }
+  .tl li::before { content:""; position:absolute; left:-6px; top:5px; width:10px; height:10px;
+                   border-radius:50%; background:var(--accent); }
+  .tl b { color:var(--ink); }
+  .aviso { font-size:12.5px; color:var(--muted); margin-top:30px; line-height:1.5; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Conceitos da gravação, em demos</h1>
+  <p class="sub">Uma conversa de 51 minutos sobre para onde a IA está levando medicina, educação e trabalho — transformada em demonstrações interativas. Tudo roda direto no navegador, sem internet.</p>
+
+  <div class="grid">
+    <a class="card" href="exponencial.html">
+      <div class="emoji">♟️</div><b>Crescimento exponencial</b>
+      <span>A lenda do tabuleiro de xadrez: por que ninguém acredita em quem avisa cedo — e a curva linear vs. exponencial interativa.</span>
+    </a>
+    <a class="card" href="palavra-manifesta.html">
+      <div class="emoji">✨</div><b>A palavra manifesta</b>
+      <span>Descreva um app em português e veja-o surgir: farmácias abertas, mapa de casas, plantões — sem escrever código.</span>
+    </a>
+    <a class="card" href="vagas-medicas.html">
+      <div class="emoji">🩺</div><b>Médico no Interior</b>
+      <span>A IA que lê todos os diários oficiais e encontra vagas médicas em cidades pequenas — com filtros e alertas.</span>
+    </a>
+    <a class="card" href="medicina-2030.html">
+      <div class="emoji">🚑</div><b>Medicina 2030</b>
+      <span>O cenário da apendicite: o agente de saúde da casa reconhece o sinal de alarme e aciona amigo, ambulância e hospital — agente falando com agente.</span>
+    </a>
+    <a class="card" href="escola-futuro.html">
+      <div class="emoji">🎓</div><b>Escola do futuro</b>
+      <span>O tutor que conhece seu limite: quiz de eletrostática com dificuldade adaptativa, sempre na zona ideal de aprendizagem.</span>
+    </a>
+  </div>
+
+  <h2>A linha do tempo contada na gravação</h2>
+  <ul class="tl">
+    <li><b>Final de 2022</b> — surge o ChatGPT; a primeira onda de uso para tirar dúvidas e criar conteúdo (a página APMED, de artigos de medicina, nasce aí).</li>
+    <li><b>2023–2024</b> — os modelos viram assistentes de trabalho: advogados montando peças, médicos revisando condutas.</li>
+    <li><b>Novembro 2025</b> — nova geração de modelos (Claude Opus 4.5) com salto perceptível de capacidade cognitiva; quem estava "na crista da onda" percebe primeiro.</li>
+    <li><b>2026</b> — modelos seguintes consolidam o salto; "a palavra manifesta": descrever passa a bastar para construir software funcional.</li>
+    <li><b>~2030 (na visão do autor)</b> — agentes pessoais coordenando saúde, escola e logística entre si, o cenário das demos de medicina e escola.</li>
+  </ul>
+
+  <h2>Aviso</h2>
+  <p class="aviso">Estas demos ilustram os <em>conceitos</em> discutidos na gravação — parte é fato (apps criados por linguagem natural já existem), parte é projeção/opinião de quem fala (datas, cenários de 2030). Dados exibidos são simulados; nada aqui é orientação médica.</p>
+</main>
+</body>
+</html>

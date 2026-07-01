@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crescimento Exponencial — o tabuleiro de xadrez</title>
+<style>
+  :root {
+    --surface-1: #fcfcfb; --page: #f9f9f7;
+    --ink-1: #0b0b0b; --ink-2: #52514e; --ink-muted: #898781;
+    --grid: #e1e0d9; --axis: #c3c2b7; --border: rgba(11,11,11,.10);
+    --series-1: #2a78d6; --series-2: #e34948;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --surface-1: #1a1a19; --page: #0d0d0d;
+      --ink-1: #ffffff; --ink-2: #c3c2b7;
+      --grid: #2c2c2a; --axis: #383835; --border: rgba(255,255,255,.10);
+      --series-1: #3987e5; --series-2: #e66767;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink-1);
+         font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 880px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  .sub { color: var(--ink-2); margin: 0 0 28px; }
+  .card { background: var(--surface-1); border: 1px solid var(--border);
+          border-radius: 12px; padding: 20px; margin-bottom: 24px; }
+  h2 { font-size: 17px; margin: 0 0 12px; }
+  .hero { font-size: 40px; font-weight: 700; }
+  .hero small { display: block; font-size: 13px; font-weight: 400; color: var(--ink-muted); margin-top: 4px; }
+  input[type=range] { width: 100%; accent-color: var(--series-1); }
+  .board { display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px; margin: 14px 0; }
+  .sq { aspect-ratio: 1; border-radius: 3px; background: var(--grid);
+        display: flex; align-items: center; justify-content: center;
+        font-size: 9px; color: var(--ink-muted); cursor: pointer; position: relative; }
+  .sq.on { color: #fff; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 8px; }
+  .tile { border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+  .tile .v { font-size: 22px; font-weight: 700; }
+  .tile .l { font-size: 12px; color: var(--ink-muted); margin-top: 2px; }
+  svg text { font-family: inherit; font-size: 11px; fill: var(--ink-muted); }
+  .legend { display: flex; gap: 18px; font-size: 13px; color: var(--ink-2); margin-top: 8px; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+  .tip { position: fixed; pointer-events: none; background: var(--surface-1);
+         border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px;
+         font-size: 12px; box-shadow: 0 4px 14px rgba(0,0,0,.15); display: none; z-index: 10; }
+  p { line-height: 1.55; color: var(--ink-2); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Por que ninguém percebe um exponencial</h1>
+  <p class="sub">A lenda do tabuleiro de xadrez: 1 grão de trigo na primeira casa, dobrando a cada casa.</p>
+
+  <div class="card">
+    <h2>O tabuleiro do rei</h2>
+    <p>O inventor do xadrez pediu ao rei um pagamento "modesto": um grão de trigo na primeira casa, dois na segunda, quatro na terceira… dobrando até a casa 64. O rei riu — até mandar calcular. Arraste para avançar pelas casas:</p>
+    <input type="range" id="casa" min="1" max="64" value="8">
+    <div class="board" id="board"></div>
+    <div class="stats">
+      <div class="tile"><div class="v" id="graos">–</div><div class="l">grãos nesta casa</div></div>
+      <div class="tile"><div class="v" id="total">–</div><div class="l">total acumulado</div></div>
+      <div class="tile"><div class="v" id="peso">–</div><div class="l">peso aproximado (1 grão ≈ 0,05 g)</div></div>
+      <div class="tile"><div class="v" id="comp">–</div><div class="l">comparação</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Linear vs. exponencial — a ilusão do começo</h2>
+    <p>Nas primeiras casas, a curva exponencial parece <em>perder</em> da linear. É por isso que quem avisa cedo ("isso vai ser maior que a COVID") parece louco: no início, o exponencial é indistinguível de nada.</p>
+    <svg id="chart" width="100%" height="320" viewBox="0 0 840 320" role="img"
+         aria-label="Gráfico comparando crescimento linear e exponencial"></svg>
+    <div class="legend">
+      <span><span class="dot" style="background:var(--series-1)"></span>Linear (10 por passo)</span>
+      <span><span class="dot" style="background:var(--series-2)"></span>Exponencial (dobra a cada passo)</span>
+    </div>
+    <p style="font-size:13px">Passe o mouse sobre o gráfico. Repare no <strong>cruzamento</strong>: o exponencial passa a linear e, poucos passos depois, ela vira uma linha rente ao chão.</p>
+  </div>
+
+  <div class="card">
+    <h2>A resposta do trigo</h2>
+    <div class="hero">18.446.744.073.709.551.615
+      <small>grãos na soma das 64 casas — cerca de 900 bilhões de toneladas, mais trigo do que a humanidade já produziu na história.</small>
+    </div>
+  </div>
+</main>
+<div class="tip" id="tip"></div>
+<script>
+const fmt = n => n.toLocaleString('pt-BR');
+const board = document.getElementById('board');
+for (let i = 1; i <= 64; i++) {
+  const d = document.createElement('div');
+  d.className = 'sq'; d.dataset.i = i; d.textContent = i;
+  d.addEventListener('mouseenter', e => showTip(e, i));
+  d.addEventListener('mouseleave', hideTip);
+  board.appendChild(d);
+}
+const slider = document.getElementById('casa');
+function pesoStr(g) {
+  const kg = Number(g) * 0.00005;
+  if (kg < 1) return (kg * 1000).toFixed(1) + ' g';
+  if (kg < 1000) return kg.toLocaleString('pt-BR', {maximumFractionDigits: 1}) + ' kg';
+  const t = kg / 1000;
+  if (t < 1e6) return t.toLocaleString('pt-BR', {maximumFractionDigits: 0}) + ' t';
+  if (t < 1e9) return (t / 1e6).toLocaleString('pt-BR', {maximumFractionDigits: 1}) + ' milhões de t';
+  return (t / 1e9).toLocaleString('pt-BR', {maximumFractionDigits: 1}) + ' bilhões de t';
+}
+function comparacao(casa) {
+  if (casa <= 10) return 'um punhado';
+  if (casa <= 20) return 'alguns sacos';
+  if (casa <= 30) return 'um caminhão';
+  if (casa <= 38) return 'um navio cargueiro';
+  if (casa <= 45) return 'a colheita de uma cidade';
+  if (casa <= 53) return 'a colheita do Brasil';
+  if (casa <= 60) return 'a colheita mundial de anos';
+  return 'mais que toda a história';
+}
+function update() {
+  const c = +slider.value;
+  const g = 2n ** BigInt(c - 1);
+  const tot = 2n ** BigInt(c) - 1n;
+  document.getElementById('graos').textContent = fmt(g);
+  document.getElementById('total').textContent = fmt(tot);
+  document.getElementById('peso').textContent = pesoStr(tot);
+  document.getElementById('comp').textContent = comparacao(c);
+  const maxL = Math.log2(64);
+  document.querySelectorAll('.sq').forEach(sq => {
+    const i = +sq.dataset.i;
+    if (i <= c) {
+      sq.classList.add('on');
+      const t = Math.min(1, Math.log2(i) / 6);  // intensidade cresce com log da casa
+      const steps = ['#86b6ef','#6da7ec','#5598e7','#3987e5','#2a78d6','#256abf','#1c5cab','#104281'];
+      sq.style.background = steps[Math.min(7, Math.floor(t * 8))];
+    } else { sq.classList.remove('on'); sq.style.background = ''; }
+  });
+}
+slider.addEventListener('input', update); update();
+
+const tip = document.getElementById('tip');
+function showTip(e, casa) {
+  const g = 2n ** BigInt(casa - 1);
+  tip.innerHTML = `<strong>Casa ${casa}</strong><br>${fmt(g)} grãos<br>${pesoStr(g)}`;
+  tip.style.display = 'block';
+  moveTip(e);
+}
+function moveTip(e) { tip.style.left = (e.clientX + 14) + 'px'; tip.style.top = (e.clientY + 14) + 'px'; }
+function hideTip() { tip.style.display = 'none'; }
+document.addEventListener('mousemove', e => { if (tip.style.display === 'block') moveTip(e); });
+
+// Gráfico linear vs exponencial
+const svg = document.getElementById('chart');
+const W = 840, H = 320, m = {t: 16, r: 16, b: 34, l: 56};
+const N = 20;
+const lin = Array.from({length: N + 1}, (_, i) => i * 10);
+const exp = Array.from({length: N + 1}, (_, i) => Math.pow(2, i));
+const ymax = Math.max(lin[N], exp[N]);
+const x = i => m.l + i / N * (W - m.l - m.r);
+const y = v => H - m.b - v / ymax * (H - m.t - m.b);
+let s = '';
+for (let gy = 0; gy <= 4; gy++) {
+  const v = ymax * gy / 4;
+  s += `<line x1="${m.l}" y1="${y(v)}" x2="${W - m.r}" y2="${y(v)}" stroke="var(--grid)" stroke-width="1"/>`;
+  s += `<text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end">${fmt(Math.round(v))}</text>`;
+}
+for (let i = 0; i <= N; i += 4)
+  s += `<text x="${x(i)}" y="${H - m.b + 18}" text-anchor="middle">${i}</text>`;
+s += `<line x1="${m.l}" y1="${y(0)}" x2="${W - m.r}" y2="${y(0)}" stroke="var(--axis)" stroke-width="1"/>`;
+s += `<text x="${(W + m.l) / 2}" y="${H - 4}" text-anchor="middle">passos</text>`;
+const path = arr => arr.map((v, i) => (i ? 'L' : 'M') + x(i) + ' ' + y(v)).join(' ');
+s += `<path d="${path(lin)}" fill="none" stroke="var(--series-1)" stroke-width="2"/>`;
+s += `<path d="${path(exp)}" fill="none" stroke="var(--series-2)" stroke-width="2"/>`;
+s += `<text x="${x(N) - 6}" y="${y(exp[N]) + 16}" text-anchor="end" style="fill:var(--series-2);font-weight:600">exponencial</text>`;
+s += `<text x="${x(N) - 6}" y="${y(lin[N]) - 8}" text-anchor="end" style="fill:var(--series-1);font-weight:600">linear</text>`;
+s += `<line id="xh" y1="${m.t}" y2="${H - m.b}" stroke="var(--axis)" stroke-width="1" visibility="hidden"/>`;
+s += `<circle id="p1" r="4" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="2" visibility="hidden"/>`;
+s += `<circle id="p2" r="4" fill="var(--series-2)" stroke="var(--surface-1)" stroke-width="2" visibility="hidden"/>`;
+svg.innerHTML = s;
+svg.addEventListener('mousemove', e => {
+  const r = svg.getBoundingClientRect();
+  const px = (e.clientX - r.left) * (W / r.width);
+  const i = Math.max(0, Math.min(N, Math.round((px - m.l) / (W - m.l - m.r) * N)));
+  const xh = svg.querySelector('#xh'), p1 = svg.querySelector('#p1'), p2 = svg.querySelector('#p2');
+  xh.setAttribute('x1', x(i)); xh.setAttribute('x2', x(i)); xh.setAttribute('visibility', 'visible');
+  p1.setAttribute('cx', x(i)); p1.setAttribute('cy', y(lin[i])); p1.setAttribute('visibility', 'visible');
+  p2.setAttribute('cx', x(i)); p2.setAttribute('cy', y(exp[i])); p2.setAttribute('visibility', 'visible');
+  tip.innerHTML = `<strong>Passo ${i}</strong><br>Linear: ${fmt(lin[i])}<br>Exponencial: ${fmt(exp[i])}`;
+  tip.style.display = 'block'; moveTip(e);
+});
+svg.addEventListener('mouseleave', () => {
+  hideTip();
+  ['#xh', '#p1', '#p2'].forEach(id => svg.querySelector(id).setAttribute('visibility', 'hidden'));
+});
+</script>
+</body>
+</html>

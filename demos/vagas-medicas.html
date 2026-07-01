@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Médico no Interior — vagas fora do radar</title>
+<style>
+  :root { --page:#f9f9f7; --surface:#fcfcfb; --ink:#0b0b0b; --ink2:#52514e; --muted:#898781;
+          --border:rgba(11,11,11,.10); --accent:#2a78d6; --good:#0ca30c; }
+  @media (prefers-color-scheme: dark) {
+    :root { --page:#0d0d0d; --surface:#1a1a19; --ink:#fff; --ink2:#c3c2b7;
+            --border:rgba(255,255,255,.10); --accent:#3987e5; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--page); color:var(--ink);
+         font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width:880px; margin:0 auto; padding:32px 20px 64px; }
+  h1 { font-size:26px; margin:0 0 4px; }
+  .sub { color:var(--ink2); margin:0 0 22px; line-height:1.5; }
+  .filters { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px; }
+  select, input[type=search] { border:1px solid var(--border); border-radius:8px; padding:9px 12px;
+    background:var(--surface); color:var(--ink); font:inherit; }
+  input[type=search] { flex:1; min-width:200px; }
+  .count { font-size:13px; color:var(--muted); margin-bottom:10px; }
+  .vaga { background:var(--surface); border:1px solid var(--border); border-radius:12px;
+          padding:16px; margin-bottom:10px; display:flex; justify-content:space-between; gap:14px; flex-wrap:wrap; }
+  .vaga b { font-size:15.5px; }
+  .meta { font-size:13px; color:var(--ink2); margin-top:4px; }
+  .tag { display:inline-block; font-size:11.5px; border:1px solid var(--border); border-radius:999px;
+         padding:2px 9px; margin-right:6px; margin-top:8px; color:var(--muted); }
+  .tag.novo { color:var(--good); border-color:var(--good); font-weight:600; }
+  .valor { font-weight:700; white-space:nowrap; }
+  .salvar { background:none; border:1px solid var(--border); border-radius:8px; padding:7px 13px;
+            font:inherit; font-size:13px; cursor:pointer; color:var(--accent); align-self:center; }
+  .salvar.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .nota { font-size:13px; color:var(--muted); margin-top:20px; line-height:1.5; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Médico no Interior</h1>
+  <p class="sub">O conceito da gravação: editais e credenciamentos de cidades pequenas são públicos por lei, mas ninguém consegue acompanhar centenas de diários oficiais. Uma IA lê tudo e entrega só o que interessa — e a mesma ideia serve para técnico de enfermagem, licitações, qualquer fluxo público. <em>(Dados abaixo são simulados.)</em></p>
+
+  <div class="filters">
+    <input type="search" id="q" placeholder="Buscar cidade, especialidade…">
+    <select id="uf">
+      <option value="">Todos os estados</option>
+      <option>MG</option><option>GO</option><option>SP</option><option>BA</option>
+    </select>
+    <select id="tipo">
+      <option value="">Todos os tipos</option>
+      <option>Plantão</option><option>Credenciamento</option><option>Concurso</option>
+    </select>
+  </div>
+  <div class="count" id="count"></div>
+  <div id="lista"></div>
+  <p class="nota">Como funcionaria de verdade: um robô coleta os diários oficiais e portais de transparência diariamente → a IA extrai cidade, carga horária, valor e prazo do texto corrido do edital → você define alertas ("Plantão em MG acima de R$ 1.500") e recebe no WhatsApp.</p>
+</main>
+<script>
+const VAGAS = [
+  {c:'Matias Cardoso – MG', uf:'MG', t:'Credenciamento', e:'Clínico geral · ESF', v:'R$ 14.000/mês', prazo:'Edital aberto até 15/07', novo:true},
+  {c:'Couto de Magalhães de Minas – MG', uf:'MG', t:'Credenciamento', e:'Clínico geral · UBS', v:'R$ 12.500/mês', prazo:'Edital aberto até 22/07', novo:true},
+  {c:'Anápolis – GO', uf:'GO', t:'Plantão', e:'Emergência · UPA', v:'R$ 1.600/12h', prazo:'Escala de agosto', novo:false},
+  {c:'Pirenópolis – GO', uf:'GO', t:'Plantão', e:'Pronto atendimento', v:'R$ 1.800/12h', prazo:'Fins de semana', novo:true},
+  {c:'Barretos – SP', uf:'SP', t:'Concurso', e:'Clínico geral · 40h', v:'R$ 16.200/mês', prazo:'Inscrições até 30/07', novo:false},
+  {c:'Bom Jesus da Lapa – BA', uf:'BA', t:'Credenciamento', e:'Plantonista hospitalar', v:'R$ 1.500/12h', prazo:'Fluxo contínuo', novo:false},
+  {c:'Diamantina – MG', uf:'MG', t:'Plantão', e:'Maternidade', v:'R$ 1.700/12h', prazo:'Escala de agosto', novo:false},
+  {c:'Goiás Velho – GO', uf:'GO', t:'Concurso', e:'Saúde da família', v:'R$ 13.800/mês', prazo:'Inscrições até 10/08', novo:true},
+];
+const salvos = new Set();
+function draw() {
+  const q = document.getElementById('q').value.toLowerCase();
+  const uf = document.getElementById('uf').value;
+  const t = document.getElementById('tipo').value;
+  const fil = VAGAS.filter(v =>
+    (!q || (v.c + ' ' + v.e).toLowerCase().includes(q)) &&
+    (!uf || v.uf === uf) && (!t || v.t === t));
+  document.getElementById('count').textContent =
+    fil.length + ' vaga(s) encontrada(s) · ' + fil.filter(v => v.novo).length + ' publicada(s) nas últimas 24h';
+  document.getElementById('lista').innerHTML = fil.map((v, i) => `
+    <div class="vaga">
+      <div>
+        <b>${v.c}</b>
+        <div class="meta">${v.e} · ${v.prazo}</div>
+        <div>
+          ${v.novo ? '<span class="tag novo">● NOVO</span>' : ''}
+          <span class="tag">${v.t}</span><span class="tag">${v.uf}</span>
+        </div>
+      </div>
+      <div style="text-align:right">
+        <div class="valor">${v.v}</div>
+        <button class="salvar ${salvos.has(v.c) ? 'on' : ''}" data-c="${v.c}">
+          ${salvos.has(v.c) ? '✓ Alerta ativo' : '+ Criar alerta'}</button>
+      </div>
+    </div>`).join('') || '<p style="color:var(--muted)">Nada encontrado com esses filtros.</p>';
+  document.querySelectorAll('.salvar').forEach(b => b.addEventListener('click', () => {
+    salvos.has(b.dataset.c) ? salvos.delete(b.dataset.c) : salvos.add(b.dataset.c);
+    draw();
+  }));
+}
+['q', 'uf', 'tipo'].forEach(id => document.getElementById(id).addEventListener('input', draw));
+draw();
+</script>
+</body>
+</html>

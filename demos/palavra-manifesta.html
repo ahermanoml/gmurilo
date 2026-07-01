@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Palavra Manifesta — descreva e o app aparece</title>
+<style>
+  :root { --page:#f9f9f7; --surface:#fcfcfb; --ink:#0b0b0b; --ink2:#52514e; --muted:#898781;
+          --border:rgba(11,11,11,.10); --accent:#2a78d6; --good:#0ca30c; }
+  @media (prefers-color-scheme: dark) {
+    :root { --page:#0d0d0d; --surface:#1a1a19; --ink:#fff; --ink2:#c3c2b7;
+            --border:rgba(255,255,255,.10); --accent:#3987e5; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--page); color:var(--ink);
+         font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 920px; margin:0 auto; padding:32px 20px 64px; }
+  h1 { font-size:26px; margin:0 0 4px; }
+  .sub { color:var(--ink2); margin:0 0 24px; }
+  .split { display:grid; grid-template-columns: 1fr 1fr; gap:20px; align-items:start; }
+  @media (max-width:760px){ .split { grid-template-columns:1fr; } }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:18px; }
+  h2 { font-size:15px; margin:0 0 10px; color:var(--ink2); text-transform:uppercase; letter-spacing:.04em; }
+  textarea { width:100%; min-height:110px; border:1px solid var(--border); border-radius:8px;
+             background:var(--page); color:var(--ink); padding:10px; font:inherit; resize:vertical; }
+  button.go { margin-top:10px; background:var(--accent); color:#fff; border:0; border-radius:8px;
+              padding:10px 18px; font:inherit; font-weight:600; cursor:pointer; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+  .chip { border:1px solid var(--border); border-radius:999px; padding:5px 12px; font-size:12.5px;
+          cursor:pointer; color:var(--ink2); background:transparent; }
+  .chip:hover { border-color: var(--accent); color: var(--accent); }
+  .phone { border:1px solid var(--border); border-radius:22px; padding:14px; background:var(--page); min-height:380px; }
+  .app-header { font-weight:700; font-size:17px; margin-bottom:10px; display:flex; gap:8px; align-items:center; }
+  .searchbox { width:100%; border:1px solid var(--border); border-radius:8px; padding:9px 10px;
+               background:var(--surface); color:var(--ink); font:inherit; }
+  .item { border:1px solid var(--border); border-radius:10px; padding:10px 12px; margin-top:8px; background:var(--surface); }
+  .item b { display:block; }
+  .item .meta { font-size:12px; color:var(--muted); margin-top:2px; }
+  .badge { font-size:11px; color:var(--good); font-weight:600; }
+  .wa { display:inline-block; margin-top:6px; font-size:12.5px; color:var(--accent); text-decoration:none; font-weight:600; }
+  .steps { margin:0; padding-left:0; list-style:none; font-size:13px; color:var(--ink2); }
+  .steps li { padding:6px 0 6px 26px; position:relative; opacity:.35; transition:opacity .3s; }
+  .steps li.done { opacity:1; }
+  .steps li.done::before { content:"✓"; position:absolute; left:4px; color:var(--good); font-weight:700; }
+  .steps li::before { content:"○"; position:absolute; left:4px; color:var(--muted); }
+  .empty { color:var(--muted); font-size:13.5px; text-align:center; padding:60px 16px; }
+  p { line-height:1.55; color:var(--ink2); }
+</style>
+</head>
+<body>
+<main>
+  <h1>A palavra manifesta</h1>
+  <p class="sub">"Eu não programei nada. Eu só falei o que eu queria." — Descreva o app em português e veja-o surgir. Antes, era fluxograma e código; agora, a especificação é a frase.</p>
+
+  <div class="split">
+    <div class="card">
+      <h2>1 · Você descreve</h2>
+      <textarea id="pedido" placeholder="Descreva o que você quer..."></textarea>
+      <div class="chips">
+        <button class="chip" data-app="farmacia">💊 App de farmácias abertas</button>
+        <button class="chip" data-app="casas">🏠 Mapa de casas para alugar</button>
+        <button class="chip" data-app="tarefas">📋 Lista de plantões da semana</button>
+      </div>
+      <button class="go" id="gerar">Manifestar ✨</button>
+      <div style="margin-top:16px">
+        <h2>O que a IA faz por trás</h2>
+        <ul class="steps" id="steps">
+          <li>Entender a intenção do pedido</li>
+          <li>Definir telas e fluxo do app</li>
+          <li>Escrever o código (HTML/JS/banco de dados)</li>
+          <li>Conectar dados e ações (busca, WhatsApp, mapa)</li>
+          <li>Entregar pronto para usar</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card">
+      <h2>2 · O app aparece</h2>
+      <div class="phone" id="phone"><div class="empty">Escolha um exemplo ou descreva o seu e clique em "Manifestar".</div></div>
+    </div>
+  </div>
+  <p style="margin-top:22px">💡 <strong>O conceito:</strong> na gravação, foram citados três apps criados assim, sem saber programar — o buscador de farmácias abertas com envio direto pro WhatsApp, o mapa de casas para alugar sobre o Google Maps, e o "Médico no Interior" (veja a demo de vagas). O gargalo deixou de ser a técnica e passou a ser a clareza da ideia.</p>
+</main>
+<script>
+const PEDIDOS = {
+  farmacia: 'Quero um app onde eu digito o remédio, ele mostra a posologia, quais farmácias da cidade estão abertas agora e deixa mandar o pedido direto no WhatsApp da farmácia.',
+  casas: 'Quero um mapa com as casas para alugar na cidade, com preço e fotos, para eu montar minha rota de visitas.',
+  tarefas: 'Quero organizar meus plantões da semana com hospital, horário e valor, e ver o total que vou receber.'
+};
+const FARMACIAS = [
+  {n:'Farmácia Central', d:'Aberta até 22h · 1,2 km', wa:true},
+  {n:'Drogaria Popular', d:'Aberta 24h · 2,0 km', wa:true},
+  {n:'FarmaVida', d:'Fecha às 20h · 650 m', wa:true},
+];
+const CASAS = [
+  {n:'Casa 3 quartos — Centro', d:'R$ 1.800/mês · quintal · garagem'},
+  {n:'Apto 2 quartos — St. Sul', d:'R$ 1.350/mês · mobiliado'},
+  {n:'Casa 2 quartos — Jd. América', d:'R$ 1.100/mês · perto do hospital'},
+];
+const PLANTOES = [
+  {n:'Sábado — UPA Norte', d:'07h–19h · R$ 1.400'},
+  {n:'Quarta — Hospital Municipal', d:'19h–07h · R$ 1.600'},
+  {n:'Domingo — Pronto Socorro', d:'07h–19h · R$ 1.800'},
+];
+let atual = 'farmacia';
+document.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => {
+  atual = c.dataset.app;
+  document.getElementById('pedido').value = PEDIDOS[atual];
+}));
+document.getElementById('gerar').addEventListener('click', async () => {
+  const steps = document.querySelectorAll('#steps li');
+  steps.forEach(s => s.classList.remove('done'));
+  const phone = document.getElementById('phone');
+  phone.innerHTML = '<div class="empty">manifestando…</div>';
+  for (const s of steps) { await new Promise(r => setTimeout(r, 450)); s.classList.add('done'); }
+  render(atual);
+});
+function render(app) {
+  const phone = document.getElementById('phone');
+  if (app === 'farmacia') {
+    phone.innerHTML = `<div class="app-header">💊 Farmácias Agora</div>
+      <input class="searchbox" id="fq" placeholder="Digite o medicamento… ex.: amoxicilina">
+      <div id="fres"></div>`;
+    const res = document.getElementById('fres');
+    const draw = q => {
+      const dose = q ? `<div class="item"><b>${q[0].toUpperCase()+q.slice(1)}</b>
+        <div class="meta">Posologia usual: consulte a bula · demo ilustrativa, não é orientação médica</div></div>` : '';
+      res.innerHTML = dose + FARMACIAS.map(f => `<div class="item"><b>${f.n}</b>
+        <span class="badge">● ABERTA</span><div class="meta">${f.d}</div>
+        <a class="wa" href="#" onclick="return false">Enviar pedido no WhatsApp →</a></div>`).join('');
+    };
+    document.getElementById('fq').addEventListener('input', e => draw(e.target.value.trim()));
+    draw('');
+  } else if (app === 'casas') {
+    phone.innerHTML = `<div class="app-header">🏠 Casas na Cidade</div>
+      <div style="border:1px solid var(--border);border-radius:10px;height:110px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12.5px;background:var(--surface)">
+        🗺️ mapa com ${CASAS.length} marcadores (simulado)</div>` +
+      CASAS.map(c => `<div class="item"><b>${c.n}</b><div class="meta">${c.d}</div>
+        <a class="wa" href="#" onclick="return false">Adicionar à rota de visitas →</a></div>`).join('');
+  } else {
+    const total = 1400 + 1600 + 1800;
+    phone.innerHTML = `<div class="app-header">📋 Meus Plantões</div>` +
+      PLANTOES.map(p => `<div class="item"><b>${p.n}</b><div class="meta">${p.d}</div></div>`).join('') +
+      `<div class="item" style="border-color:var(--accent)"><b>Total da semana</b>
+       <div class="meta">R$ ${total.toLocaleString('pt-BR')}</div></div>`;
+  }
+}
+</script>
+</body>
+</html>
